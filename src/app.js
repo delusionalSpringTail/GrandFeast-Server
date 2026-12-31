@@ -12,6 +12,8 @@ import eventsRoutes from "./modules/bookings/events.routes.js";
 import managerRoutes from "./modules/manager/manager.routes.js";
 import adminRoutes from "./modules/admin/admin.routes.js";
 import paymentsRoutes from "./modules/payments/payments.routes.js";
+import reviewsRoutes from "./modules/reviews/reviews.routes.js";
+import { packageReviews } from "./modules/reviews/reviews.controller.js";
 import { webhook as stripeWebhook } from "./modules/payments/payments.controller.js";
 
 const app = express();
@@ -50,6 +52,8 @@ app.use("/api/events", eventsRoutes);
 app.use("/api/manager", managerRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/payments", paymentsRoutes);
+app.use("/api/reviews", reviewsRoutes);
+app.get("/api/packages/:id/reviews", packageReviews);
 
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);
