@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { badRequest, conflict, forbidden, notFoundError } from "../../utils/apiError.js";
 import { toObjectId } from "../../utils/objectId.js";
 import { serialize } from "../../utils/serialize.js";
+import { canTransitionEvent, EVENT_FLOW } from "../../utils/statusTransitions.js";
 import { normalizeRole, publicUser } from "../auth/auth.service.js";
 
 export const bookingRef = () =>
@@ -136,6 +137,81 @@ export async function reportBooking(collections, actor, id, { reportNote }) {
     { $set: { flagged: true, reportNote, reportedBy: actorId, updatedAt: new Date() } },
   );
   return serializeBooking({ ...doc, flagged: true, reportNote, reportedBy: actorId });
+}
+
+/* ---- Manager workflow (commit 7) ---- */
+
+export async function listManagerBookings(collections, manager, query = {}) {
+  const filter = { managerId: manager._id.toString() };
+  if (query.status) filter.status = String(query.status);
+  const docs = await collections.bookings.find(filter).sort({ createdAt: -1 }).toArray();
+  return docs.map(serializeBooking);
+}
+
+/**
+ * Accept/reject a Pending request. Price is fixed: decision payloads carry
+ * no amount fields and totalAmount is never touched here.
+ */
+export async function decideBooking(collections, manager, id, { status, rejectionNote }) {
+  const doc = await findBooking(collections, id);
+  if (doc.managerId !== manager._id.toString()) {
+    throw forbidden("You can only decide bookings for your own packages");
+  }
+  if (doc.status !== "Pending") {
+    throw conflict(`Only Pending bookings can be decided (current: ${doc.status})`);
+  }
+  const result = await collections.bookings.findOneAndUpdate(
+    { _id: doc._id, status: "Pending" },
+    {
+      $set: {
+        status,
+        rejectionNote: status === "Rejected" ? rejectionNote || null : null,
+        decidedAt: new Date(),
+        updatedAt: new Date(),
+      },
+    },
+    { returnDocument: "after" },
+  );
+  const updated = result?.value ?? result;
+  if (!updated) throw conflict("Booking status changed; please refresh");
+  return serializeBooking(updated);
+}
+
+export async function listManagerEvents(collections, manager, query = {}) {
+  const filter = { managerId: manager._id.toString(), status: { $in: EVENT_FLOW } };
+  if (query.status && EVENT_FLOW.includes(String(query.status))) {
+    filter.status = String(query.status);
+  }
+  const docs = await collections.bookings.find(filter).sort({ eventDate: 1 }).toArray();
+  return docs.map(serializeBooking);
+}
+
+/**
+ * Forward-only event progression Confirmed -> Preparation -> In Progress ->
+ * Completed. Skipping or going backwards is a 400. Payment status is never
+ * changed here — managers cannot mark a booking Paid.
+ */
+export async function advanceEventStatus(collections, manager, id, nextStatus) {
+  if (!EVENT_FLOW.includes(nextStatus)) {
+    throw badRequest(`status must be one of ${EVENT_FLOW.join(", ")}`);
+  }
+  const doc = await findBooking(collections, id);
+  if (doc.managerId !== manager._id.toString()) {
+    throw forbidden("You can only update events for your own packages");
+  }
+  if (!canTransitionEvent(doc.status, nextStatus)) {
+    throw badRequest(
+      `Invalid transition ${doc.status} -> ${nextStatus}; events move forward one step at a time`,
+    );
+  }
+  const result = await collections.bookings.findOneAndUpdate(
+    { _id: doc._id, status: doc.status },
+    { $set: { status: nextStatus, updatedAt: new Date() } },
+    { returnDocument: "after" },
+  );
+  const updated = result?.value ?? result;
+  if (!updated) throw conflict("Booking status changed; please refresh");
+  return serializeBooking(updated);
 }
 
 export { findBooking };

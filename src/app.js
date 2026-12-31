@@ -8,6 +8,7 @@ import authRoutes from "./modules/auth/auth.routes.js";
 import categoriesRoutes from "./modules/categories/categories.routes.js";
 import packagesRoutes from "./modules/packages/packages.routes.js";
 import bookingsRoutes from "./modules/bookings/bookings.routes.js";
+import eventsRoutes from "./modules/bookings/events.routes.js";
 
 const app = express();
 
@@ -39,6 +40,7 @@ app.use("/api/categories", categoriesRoutes);
 app.use("/api/packages", packagesRoutes);
 app.use("/api/services", packagesRoutes); // alias: collection name
 app.use("/api/bookings", bookingsRoutes);
+app.use("/api/events", eventsRoutes);
 
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);
