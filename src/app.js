@@ -14,6 +14,7 @@ import adminRoutes from "./modules/admin/admin.routes.js";
 import paymentsRoutes from "./modules/payments/payments.routes.js";
 import reviewsRoutes from "./modules/reviews/reviews.routes.js";
 import analyticsRoutes from "./modules/analytics/analytics.routes.js";
+import aiRoutes from "./modules/ai/ai.routes.js";
 import { packageReviews } from "./modules/reviews/reviews.controller.js";
 import { webhook as stripeWebhook } from "./modules/payments/payments.controller.js";
 
@@ -55,6 +56,7 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/payments", paymentsRoutes);
 app.use("/api/reviews", reviewsRoutes);
 app.use("/api/analytics", analyticsRoutes);
+app.use("/api/ai", aiRoutes);
 app.get("/api/packages/:id/reviews", packageReviews);
 
 app.use(notFoundMiddleware);
