@@ -4,6 +4,7 @@ import { pingDb } from "./config/db.js";
 import { sendSuccess } from "./utils/apiResponse.js";
 import { asyncHandler } from "./utils/asyncHandler.js";
 import { errorMiddleware, notFoundMiddleware } from "./middlewares/error.middleware.js";
+import authRoutes from "./modules/auth/auth.routes.js";
 
 const app = express();
 
@@ -29,6 +30,8 @@ app.get(
     }
   }),
 );
+
+app.use("/api", authRoutes);
 
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);
