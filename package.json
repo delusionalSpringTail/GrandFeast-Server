@@ -1,9 +1,11 @@
 {
   "name": "grandfeast-server",
   "version": "1.0.0",
-  "description": "",
+  "description": "GrandFeast catering platform API (Express + MongoDB)",
   "main": "index.js",
   "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
