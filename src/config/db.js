@@ -60,6 +60,7 @@ export async function ensureIndexes() {
         c.bookings.createIndex({ packageId: 1 }),
         c.payments.createIndex({ bookingId: 1, status: 1 }),
         c.payments.createIndex({ transactionId: 1 }, { unique: true, sparse: true }),
+        c.payments.createIndex({ stripeSessionId: 1 }, { unique: true, sparse: true }),
         c.reviews.createIndex({ bookingId: 1 }, { unique: true }),
         c.users.createIndex({ email: 1 }, { unique: true, sparse: true }),
       ]);

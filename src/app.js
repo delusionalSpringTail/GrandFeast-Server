@@ -11,10 +11,14 @@ import bookingsRoutes from "./modules/bookings/bookings.routes.js";
 import eventsRoutes from "./modules/bookings/events.routes.js";
 import managerRoutes from "./modules/manager/manager.routes.js";
 import adminRoutes from "./modules/admin/admin.routes.js";
+import paymentsRoutes from "./modules/payments/payments.routes.js";
+import { webhook as stripeWebhook } from "./modules/payments/payments.controller.js";
 
 const app = express();
 
 app.use(corsMiddleware);
+// Stripe webhook needs the raw body for signature verification.
+app.post("/api/payments/webhook", express.raw({ type: "application/json" }), stripeWebhook);
 app.use(express.json({ limit: "1mb" }));
 
 app.get("/", (req, res) =>
@@ -45,6 +49,7 @@ app.use("/api/bookings", bookingsRoutes);
 app.use("/api/events", eventsRoutes);
 app.use("/api/manager", managerRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/payments", paymentsRoutes);
 
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);

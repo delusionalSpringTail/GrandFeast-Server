@@ -6,7 +6,7 @@ import "dotenv/config";
  * Known keys: MONGODB_URI, CLIENT_URL, STRIPE_SECRET_KEY.
  * Optional: PORT, NODE_ENV, DB_NAME, BETTER_AUTH_URL (defaults to
  * CLIENT_URL; Better Auth JWKS is read from <BETTER_AUTH_URL>/api/auth/jwks),
- * STRIPE_WEBHOOK_SECRET, GEMINI_API_KEY.
+ * STRIPE_WEBHOOK_SECRET, STRIPE_CURRENCY (default bdt), GEMINI_API_KEY.
  */
 export const env = {
   nodeEnv: process.env.NODE_ENV || "development",
