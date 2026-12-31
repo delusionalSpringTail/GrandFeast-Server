@@ -1,0 +1,26 @@
+import { Router } from "express";
+import { requireAuth } from "../../middlewares/auth.middleware.js";
+import { requireRole } from "../../middlewares/role.middleware.js";
+import * as c from "./admin.controller.js";
+
+const router = Router();
+router.use(requireAuth, requireRole("admin"));
+router.get("/managers", c.managers);
+router.get("/manager-requests", c.managerRequests);
+router.post("/managers/authorize", c.authorize);
+router.patch("/manager-requests/:id/decline", c.declineRequest);
+router.get("/managers/:id", c.managerDetail);
+router.patch("/managers/:id/active", c.managerActive);
+router.get("/customers", c.customers);
+router.get("/customers/:id", c.customerDetail);
+router.patch("/customers/:id/role", c.customerRole);
+router.patch("/customers/:id/block", c.customerBlock);
+router.get("/packages", c.packages);
+router.patch("/packages/:id/visibility", c.packageVisibility);
+router.patch("/packages/:id", c.packageEdit);
+router.delete("/packages/:id", c.packageRemove);
+router.get("/bookings", c.bookings);
+router.get("/bookings/:id", c.bookingDetail);
+router.patch("/bookings/:id/resolve-report", c.bookingResolve);
+router.patch("/bookings/:id/cancel", c.bookingCancel);
+export default router;

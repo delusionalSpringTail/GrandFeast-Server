@@ -40,6 +40,7 @@ export function publicUser(user) {
     role: normalizeRole(user.role),
     managerRequest: Boolean(user.managerRequest),
     isBlocked: Boolean(user.isBlocked),
+    isActive: user.isActive !== false,
     joinedAt: user.createdAt ? new Date(user.createdAt).toISOString() : undefined,
     businessName: user.businessName ?? undefined,
     businessDescription: user.businessDescription ?? undefined,

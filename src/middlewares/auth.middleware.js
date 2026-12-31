@@ -32,6 +32,9 @@ export function createRequireAuth({
       if (user.isBlocked) {
         throw forbidden("Your account has been blocked. Please contact support.");
       }
+      if (user.isActive === false) {
+        throw forbidden("Your account has been deactivated. Please contact support.");
+      }
       req.user = { ...user, role: normalizeRole(user.role) };
       req.collections = collections;
       next();
